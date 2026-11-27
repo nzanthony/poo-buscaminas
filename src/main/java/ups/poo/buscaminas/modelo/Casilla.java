@@ -2,10 +2,9 @@ package ups.poo.buscaminas.modelo;
 
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 
-// Celda del tablero que empieza cubierta y se descubre una sola vez
-public class Casilla {
+// Clase base con lo comun a toda casilla: empieza cubierta y se descubre una sola vez
+public abstract class Casilla {
     public static final char SIMBOLO_CUBIERTA = ' ';
-    public static final char SIMBOLO_VACIA = 'V';
 
     private boolean descubierta;
 
@@ -18,10 +17,23 @@ public class Casilla {
         if (descubierta) {
             throw new CasillaYaDescubiertaException("La casilla ya fue descubierta.");
         }
+        revelar();
+    }
+
+    // Lo usa el tablero para mostrar las minas al perder
+    void revelar() {
         descubierta = true;
     }
 
+    // Mientras este cubierta oculta su contenido; al descubrirse cada subclase decide que mostrar
     public char getSimbolo() {
-        return descubierta ? SIMBOLO_VACIA : SIMBOLO_CUBIERTA;
+        return descubierta ? getSimboloDescubierta() : SIMBOLO_CUBIERTA;
     }
+
+    public abstract boolean esMina();
+
+    // Una casilla vacia no tiene minas alrededor y por eso puede abrir a sus vecinas en cascada
+    public abstract boolean esVacia();
+
+    protected abstract char getSimboloDescubierta();
 }

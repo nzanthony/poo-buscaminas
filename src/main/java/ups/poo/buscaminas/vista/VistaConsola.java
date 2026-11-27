@@ -1,5 +1,6 @@
 package ups.poo.buscaminas.vista;
 
+import java.util.InputMismatchException;
 import java.util.Scanner;
 import ups.poo.buscaminas.modelo.Tablero;
 
@@ -42,6 +43,41 @@ public class VistaConsola {
             return null;
         }
         return scanner.nextLine();
+    }
+
+    public void mostrarVictoria() {
+        System.out.println("Descubriste todas las casillas seguras. Ganaste la partida!");
+    }
+
+    public void mostrarDerrota() {
+        System.out.println("Pisaste una mina. Perdiste la partida.");
+    }
+
+    // Lee con nextInt y captura InputMismatchException cuando se escribe texto en lugar de un numero
+    public boolean preguntarVolverAJugar() {
+        while (true) {
+            System.out.println("1. Volver a jugar");
+            System.out.println("2. Salir");
+            System.out.print("Opcion: ");
+            // Si la entrada se cierra se toma como salir
+            if (!scanner.hasNext()) {
+                return false;
+            }
+            int opcion;
+            try {
+                opcion = scanner.nextInt();
+            } catch (InputMismatchException e) {
+                opcion = -1;
+            }
+            // nextInt deja el resto de la linea en el Scanner y la siguiente lectura de texto la tomaria como entrada
+            if (scanner.hasNextLine()) {
+                scanner.nextLine();
+            }
+            if (opcion == 1 || opcion == 2) {
+                return opcion == 1;
+            }
+            mostrarError("Opcion invalida. Ingrese 1 o 2.");
+        }
     }
 
     public void mostrarMensaje(String mensaje) {

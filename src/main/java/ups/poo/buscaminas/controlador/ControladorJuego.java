@@ -1,6 +1,7 @@
 package ups.poo.buscaminas.controlador;
 
 import ups.poo.buscaminas.modelo.Coordenada;
+import ups.poo.buscaminas.modelo.EstadoJuego;
 import ups.poo.buscaminas.modelo.Tablero;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 import ups.poo.buscaminas.modelo.excepciones.CoordenadaInvalidaException;
@@ -11,29 +12,44 @@ public class ControladorJuego {
     private static final String OPCION_SALIR = "S";
 
     private final VistaConsola vista;
-    private final Tablero tablero;
 
-    public ControladorJuego(VistaConsola vista, Tablero tablero) {
+    public ControladorJuego(VistaConsola vista) {
         this.vista = vista;
-        this.tablero = tablero;
     }
 
-    // Muestra el tablero despues de cada jugada hasta que el jugador decida salir
+    // Juega partidas una tras otra hasta que el jugador decida salir
     public void iniciar() {
         vista.mostrarBienvenida();
-        while (true) {
-            vista.mostrarTablero(tablero);
-            String entrada = vista.leerTexto("Ingrese una coordenada (ej. A5) o " + OPCION_SALIR + " para salir: ");
-            if (entrada == null || entrada.trim().equalsIgnoreCase(OPCION_SALIR)) {
-                break;
-            }
-            descubrirCasilla(entrada);
+        boolean seguirJugando = true;
+        while (seguirJugando) {
+            seguirJugando = jugarPartida();
         }
         vista.mostrarMensaje("Gracias por jugar.");
     }
 
+    // Cada partida usa un tablero nuevo con minas en otras posiciones
+    // Devuelve true si al terminar el jugador quiere jugar otra vez
+    private boolean jugarPartida() {
+        Tablero tablero = new Tablero();
+        while (tablero.getEstado() == EstadoJuego.EN_CURSO) {
+            vista.mostrarTablero(tablero);
+            String entrada = vista.leerTexto("Ingrese una coordenada (ej. A5) o " + OPCION_SALIR + " para salir: ");
+            if (entrada == null || entrada.trim().equalsIgnoreCase(OPCION_SALIR)) {
+                return false;
+            }
+            descubrirCasilla(tablero, entrada);
+        }
+        vista.mostrarTablero(tablero);
+        if (tablero.getEstado() == EstadoJuego.GANADO) {
+            vista.mostrarVictoria();
+        } else {
+            vista.mostrarDerrota();
+        }
+        return vista.preguntarVolverAJugar();
+    }
+
     // Convierte los errores de la jugada en mensajes para que el juego continue
-    private void descubrirCasilla(String entrada) {
+    private void descubrirCasilla(Tablero tablero, String entrada) {
         try {
             tablero.descubrir(Coordenada.desdeTexto(entrada));
         } catch (CoordenadaInvalidaException | CasillaYaDescubiertaException e) {
