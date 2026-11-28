@@ -13,6 +13,11 @@ public class VistaConsola {
         System.out.println("Descubra todas las casillas sin minas.");
     }
 
+    public void mostrarInstrucciones() {
+        System.out.println("- Use Letra + Numero para elegir coordenada (ej. A5)");
+        System.out.println("- Use F + Letra + Numero para poner una bandera en una coordenada (ej. FA5)");
+    }
+
     // Dibuja la cuadricula con los numeros de columna arriba y las letras de fila a la izquierda
     public void mostrarTablero(Tablero tablero) {
         String separador = "+---".repeat(tablero.getColumnas() + 1) + "+";

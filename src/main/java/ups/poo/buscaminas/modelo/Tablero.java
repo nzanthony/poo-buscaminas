@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 
 // Matriz de 10x10 casillas que coloca las minas y aplica las reglas de la partida
@@ -86,7 +87,7 @@ public class Tablero {
     }
 
     // Accede a la matriz sin validar el rango: si la coordenada esta fuera se lanza ArrayIndexOutOfBoundsException
-    public void descubrir(Coordenada coordenada) throws CasillaYaDescubiertaException {
+    public void descubrir(Coordenada coordenada) throws CasillaYaDescubiertaException, CasillaMarcadaException {
         Casilla casilla = casillas[coordenada.getFila()][coordenada.getColumna()];
         casilla.descubrir();
         if (casilla.esMina()) {
@@ -97,12 +98,17 @@ public class Tablero {
         }
     }
 
-    // Las vecinas de una casilla vacia nunca son minas, asi que se descubren todas;
+    // Igual que descubrir: una coordenada fuera del tablero lanza ArrayIndexOutOfBoundsException
+    public void alternarMarca(Coordenada coordenada) throws CasillaYaDescubiertaException {
+        casillas[coordenada.getFila()][coordenada.getColumna()].alternarMarca();
+    }
+
+    // Las vecinas de una casilla vacia nunca son minas, asi que se descubren todas menos las que tienen bandera;
     // las que tambien estan vacias siguen la expansion hasta llegar a casillas con numero
     private void revelarEnCascada(int fila, int columna) {
         for (Coordenada posicion : vecinas(fila, columna)) {
             Casilla vecina = casillas[posicion.getFila()][posicion.getColumna()];
-            if (!vecina.estaDescubierta()) {
+            if (!vecina.estaDescubierta() && !vecina.estaMarcada()) {
                 vecina.revelar();
                 if (vecina.esVacia()) {
                     revelarEnCascada(posicion.getFila(), posicion.getColumna());

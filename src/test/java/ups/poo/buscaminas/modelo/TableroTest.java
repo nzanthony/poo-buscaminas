@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 import ups.poo.buscaminas.modelo.excepciones.CoordenadaInvalidaException;
 
@@ -167,6 +168,65 @@ class TableroTest {
         assertEquals(CasillaMina.SIMBOLO_MINA, tablero.getSimbolo(0, 0));
         assertEquals(CasillaMina.SIMBOLO_MINA, tablero.getSimbolo(4, 4));
         assertEquals(CasillaMina.SIMBOLO_MINA, tablero.getSimbolo(9, 9));
+    }
+
+    @Test
+    void marcarPoneLaBanderaEnLaCasillaElegida() throws Exception {
+        Tablero tablero = tableroConParedDeMinas();
+
+        tablero.alternarMarca(Coordenada.desdeTexto("A5"));
+
+        assertEquals(Casilla.SIMBOLO_MARCADA, tablero.getSimbolo(0, 4));
+    }
+
+    @Test
+    void lanzaExcepcionAlDescubrirUnaCasillaMarcada() throws Exception {
+        Tablero tablero = tableroConParedDeMinas();
+        Coordenada coordenada = Coordenada.desdeTexto("A1");
+        tablero.alternarMarca(coordenada);
+
+        assertThrows(CasillaMarcadaException.class, () -> tablero.descubrir(coordenada));
+    }
+
+    @Test
+    void laCascadaNoAbreLasCasillasMarcadas() throws Exception {
+        Tablero tablero = tableroConParedDeMinas();
+        tablero.alternarMarca(Coordenada.desdeTexto("J1"));
+
+        tablero.descubrir(Coordenada.desdeTexto("A1"));
+
+        assertEquals(Casilla.SIMBOLO_MARCADA, tablero.getSimbolo(9, 0));
+        assertEquals(CasillaSegura.SIMBOLO_VACIA, tablero.getSimbolo(8, 0));
+    }
+
+    @Test
+    void alPerderLaMinaMarcadaTambienMuestraX() throws Exception {
+        Tablero tablero = tableroConParedDeMinas();
+        tablero.alternarMarca(Coordenada.desdeTexto("A3"));
+
+        tablero.descubrir(Coordenada.desdeTexto("B3"));
+
+        assertEquals(EstadoJuego.PERDIDO, tablero.getEstado());
+        assertEquals(CasillaMina.SIMBOLO_MINA, tablero.getSimbolo(0, 2));
+    }
+
+    // Las banderas son una ayuda: no hace falta marcar las minas para ganar ni estorba haberlo hecho
+    @Test
+    void lasMinasMarcadasNoImpidenGanar() throws Exception {
+        Tablero tablero = tableroConParedDeMinas();
+        tablero.alternarMarca(Coordenada.desdeTexto("A3"));
+
+        tablero.descubrir(Coordenada.desdeTexto("A1"));
+        tablero.descubrir(Coordenada.desdeTexto("A10"));
+
+        assertEquals(EstadoJuego.GANADO, tablero.getEstado());
+    }
+
+    @Test
+    void lanzaExcepcionAlMarcarFueraDelTablero() throws CoordenadaInvalidaException {
+        Tablero tablero = tableroConParedDeMinas();
+
+        assertThrows(ArrayIndexOutOfBoundsException.class, () -> tablero.alternarMarca(Coordenada.desdeTexto("K1")));
     }
 
     @Test

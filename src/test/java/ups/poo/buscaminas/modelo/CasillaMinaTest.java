@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 
 class CasillaMinaTest {
 
@@ -24,7 +23,7 @@ class CasillaMinaTest {
     }
 
     @Test
-    void descubiertaMuestraX() throws CasillaYaDescubiertaException {
+    void descubiertaMuestraX() throws Exception {
         CasillaMina casilla = new CasillaMina();
 
         casilla.descubrir();

@@ -3,6 +3,7 @@ package ups.poo.buscaminas.controlador;
 import ups.poo.buscaminas.modelo.Coordenada;
 import ups.poo.buscaminas.modelo.EstadoJuego;
 import ups.poo.buscaminas.modelo.Tablero;
+import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 import ups.poo.buscaminas.modelo.excepciones.CoordenadaInvalidaException;
 import ups.poo.buscaminas.vista.VistaConsola;
@@ -10,6 +11,7 @@ import ups.poo.buscaminas.vista.VistaConsola;
 // Coordina la vista de consola con el tablero: lee cada jugada, la aplica y muestra el resultado
 public class ControladorJuego {
     private static final String OPCION_SALIR = "S";
+    private static final char PREFIJO_MARCA = 'F';
 
     private final VistaConsola vista;
 
@@ -33,11 +35,12 @@ public class ControladorJuego {
         Tablero tablero = new Tablero();
         while (tablero.getEstado() == EstadoJuego.EN_CURSO) {
             vista.mostrarTablero(tablero);
-            String entrada = vista.leerTexto("Ingrese una coordenada (ej. A5) o " + OPCION_SALIR + " para salir: ");
+            vista.mostrarInstrucciones();
+            String entrada = vista.leerTexto("Ingrese una coordenada o " + OPCION_SALIR + " para salir: ");
             if (entrada == null || entrada.trim().equalsIgnoreCase(OPCION_SALIR)) {
                 return false;
             }
-            descubrirCasilla(tablero, entrada);
+            realizarJugada(tablero, entrada);
         }
         vista.mostrarTablero(tablero);
         if (tablero.getEstado() == EstadoJuego.GANADO) {
@@ -49,14 +52,24 @@ public class ControladorJuego {
     }
 
     // Convierte los errores de la jugada en mensajes para que el juego continue
-    private void descubrirCasilla(Tablero tablero, String entrada) {
+    private void realizarJugada(Tablero tablero, String entrada) {
         try {
-            tablero.descubrir(Coordenada.desdeTexto(entrada));
-        } catch (CoordenadaInvalidaException | CasillaYaDescubiertaException e) {
+            if (esMarca(entrada)) {
+                tablero.alternarMarca(Coordenada.desdeTexto(entrada.trim().substring(1)));
+            } else {
+                tablero.descubrir(Coordenada.desdeTexto(entrada));
+            }
+        } catch (CoordenadaInvalidaException | CasillaYaDescubiertaException | CasillaMarcadaException e) {
             vista.mostrarError(e.getMessage());
         } catch (ArrayIndexOutOfBoundsException e) {
             char ultimaFila = (char) ('A' + tablero.getFilas() - 1);
             vista.mostrarError("La coordenada esta fuera del tablero. Use filas de A a " + ultimaFila + " y columnas de 1 a " + tablero.getColumnas() + ".");
         }
+    }
+
+    // Una marca es F seguida de una coordenada completa, como FA5; F5 sola es la coordenada fila F columna 5
+    private boolean esMarca(String entrada) {
+        String limpia = entrada.trim().toUpperCase();
+        return limpia.length() > 1 && limpia.charAt(0) == PREFIJO_MARCA && Character.isLetter(limpia.charAt(1));
     }
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
+import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 
 class CasillaSeguraTest {
@@ -20,12 +21,47 @@ class CasillaSeguraTest {
     }
 
     @Test
+    void marcarMuestraLaBandera() throws Exception {
+        CasillaSegura casilla = new CasillaSegura(1);
+
+        casilla.alternarMarca();
+
+        assertEquals(Casilla.SIMBOLO_MARCADA, casilla.getSimbolo());
+    }
+
+    @Test
+    void marcarDosVecesQuitaLaBandera() throws Exception {
+        CasillaSegura casilla = new CasillaSegura(1);
+
+        casilla.alternarMarca();
+        casilla.alternarMarca();
+
+        assertEquals(Casilla.SIMBOLO_CUBIERTA, casilla.getSimbolo());
+    }
+
+    @Test
+    void noSePuedeDescubrirUnaCasillaMarcada() throws Exception {
+        CasillaSegura casilla = new CasillaSegura(1);
+        casilla.alternarMarca();
+
+        assertThrows(CasillaMarcadaException.class, casilla::descubrir);
+    }
+
+    @Test
+    void noSePuedeMarcarUnaCasillaDescubierta() throws Exception {
+        CasillaSegura casilla = new CasillaSegura(1);
+        casilla.descubrir();
+
+        assertThrows(CasillaYaDescubiertaException.class, casilla::alternarMarca);
+    }
+
+    @Test
     void cubiertaNoMuestraElNumero() {
         assertEquals(Casilla.SIMBOLO_CUBIERTA, new CasillaSegura(3).getSimbolo());
     }
 
     @Test
-    void sinMinasAlrededorMuestraV() throws CasillaYaDescubiertaException {
+    void sinMinasAlrededorMuestraV() throws Exception {
         CasillaSegura casilla = new CasillaSegura(0);
 
         casilla.descubrir();
@@ -34,7 +70,7 @@ class CasillaSeguraTest {
     }
 
     @Test
-    void conMinasAlrededorMuestraLaCantidad() throws CasillaYaDescubiertaException {
+    void conMinasAlrededorMuestraLaCantidad() throws Exception {
         CasillaSegura casilla = new CasillaSegura(3);
 
         casilla.descubrir();
@@ -43,7 +79,7 @@ class CasillaSeguraTest {
     }
 
     @Test
-    void lanzaExcepcionAlDescubrirseDosVeces() throws CasillaYaDescubiertaException {
+    void lanzaExcepcionAlDescubrirseDosVeces() throws Exception {
         CasillaSegura casilla = new CasillaSegura(1);
         casilla.descubrir();
 
