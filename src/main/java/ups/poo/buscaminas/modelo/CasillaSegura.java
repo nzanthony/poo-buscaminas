@@ -2,6 +2,8 @@ package ups.poo.buscaminas.modelo;
 
 // Casilla sin mina que al descubrirse indica cuantas minas tiene en sus 8 casillas vecinas
 public class CasillaSegura extends Casilla {
+    private static final long serialVersionUID = 1L;
+
     public static final char SIMBOLO_VACIA = 'V';
 
     private final int minasAlrededor;

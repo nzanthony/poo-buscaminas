@@ -2,6 +2,8 @@ package ups.poo.buscaminas.modelo;
 
 // Casilla que hace perder la partida al descubrirse
 public class CasillaMina extends Casilla {
+    private static final long serialVersionUID = 1L;
+
     public static final char SIMBOLO_MINA = 'X';
 
     @Override

@@ -1,10 +1,14 @@
 package ups.poo.buscaminas.modelo;
 
+import java.io.Serializable;
+
 import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 
 // Clase base con lo comun a toda casilla: empieza cubierta y se descubre una sola vez
-public abstract class Casilla {
+public abstract class Casilla implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     public static final char SIMBOLO_CUBIERTA = ' ';
     public static final char SIMBOLO_MARCADA = 'F';
 

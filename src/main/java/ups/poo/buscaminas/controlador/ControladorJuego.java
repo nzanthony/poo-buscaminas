@@ -1,46 +1,81 @@
 package ups.poo.buscaminas.controlador;
 
+import java.io.IOException;
+
 import ups.poo.buscaminas.modelo.Coordenada;
 import ups.poo.buscaminas.modelo.EstadoJuego;
 import ups.poo.buscaminas.modelo.Tablero;
 import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 import ups.poo.buscaminas.modelo.excepciones.CoordenadaInvalidaException;
+import ups.poo.buscaminas.modelo.persistencia.RepositorioJuego;
 import ups.poo.buscaminas.vista.VistaConsola;
 
-// Coordina la vista de consola con el tablero: lee cada jugada, la aplica y muestra el resultado
+// Coordina la vista de consola con el tablero y el repositorio: lee cada jugada, la aplica y muestra el resultado
 public class ControladorJuego {
-    private static final String OPCION_SALIR = "S";
+    private static final int OPCION_NUEVA_PARTIDA = 1;
+    private static final int OPCION_CONTINUAR = 2;
+    private static final String COMANDO_GUARDAR = "G";
+    private static final String COMANDO_SALIR = "S";
     private static final char PREFIJO_MARCA = 'F';
 
     private final VistaConsola vista;
+    private final RepositorioJuego repositorio;
 
-    public ControladorJuego(VistaConsola vista) {
+    public ControladorJuego(VistaConsola vista, RepositorioJuego repositorio) {
         this.vista = vista;
+        this.repositorio = repositorio;
     }
 
-    // Juega partidas una tras otra hasta que el jugador decida salir
+    // Muestra el menu despues de cada partida terminada hasta que el jugador salga
     public void iniciar() {
         vista.mostrarBienvenida();
-        boolean seguirJugando = true;
-        while (seguirJugando) {
-            seguirJugando = jugarPartida();
+        boolean salir = false;
+        while (!salir) {
+            int opcion = vista.pedirOpcionMenu();
+            if (opcion == OPCION_NUEVA_PARTIDA) {
+                salir = jugarPartida(new Tablero());
+            } else if (opcion == OPCION_CONTINUAR) {
+                salir = continuarPartida();
+            } else {
+                vista.mostrarMensaje("Hasta luego.");
+                salir = true;
+            }
         }
-        vista.mostrarMensaje("Gracias por jugar.");
     }
 
-    // Cada partida usa un tablero nuevo con minas en otras posiciones
-    // Devuelve true si al terminar el jugador quiere jugar otra vez
-    private boolean jugarPartida() {
-        Tablero tablero = new Tablero();
+    // Si no hay partida o el archivo no se puede leer, avisa y vuelve al menu
+    private boolean continuarPartida() {
+        if (!repositorio.existe()) {
+            vista.mostrarError("No hay partidas guardadas.");
+            return false;
+        }
+        try {
+            return jugarPartida(repositorio.cargar());
+        } catch (IOException e) {
+            vista.mostrarError("No se pudo cargar la partida guardada: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Devuelve true si el jugador salio a mitad de la partida y false si la partida termino
+    private boolean jugarPartida(Tablero tablero) {
         while (tablero.getEstado() == EstadoJuego.EN_CURSO) {
             vista.mostrarTablero(tablero);
             vista.mostrarInstrucciones();
-            String entrada = vista.leerTexto("Ingrese una coordenada o " + OPCION_SALIR + " para salir: ");
-            if (entrada == null || entrada.trim().equalsIgnoreCase(OPCION_SALIR)) {
-                return false;
+            String entrada = vista.leerTexto("Ingrese una coordenada o comando: ");
+            // Cerrar la entrada cuenta como salir para no perder la partida
+            if (entrada == null || esComando(entrada, COMANDO_SALIR)) {
+                vista.mostrarMensaje(guardarPartida(tablero) ? "Partida guardada. Hasta luego." : "Hasta luego.");
+                return true;
             }
-            realizarJugada(tablero, entrada);
+            if (esComando(entrada, COMANDO_GUARDAR)) {
+                if (guardarPartida(tablero)) {
+                    vista.mostrarMensaje("Partida guardada.");
+                }
+            } else {
+                realizarJugada(tablero, entrada);
+            }
         }
         vista.mostrarTablero(tablero);
         if (tablero.getEstado() == EstadoJuego.GANADO) {
@@ -48,7 +83,32 @@ public class ControladorJuego {
         } else {
             vista.mostrarDerrota();
         }
-        return vista.preguntarVolverAJugar();
+        borrarPartidaGuardada();
+        return false;
+    }
+
+    // Devuelve false si no se pudo escribir para que el mensaje no diga que se guardo
+    private boolean guardarPartida(Tablero tablero) {
+        try {
+            repositorio.guardar(tablero);
+            return true;
+        } catch (IOException e) {
+            vista.mostrarError("No se pudo guardar la partida: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Una partida terminada no se puede continuar, por eso se borra su archivo
+    private void borrarPartidaGuardada() {
+        try {
+            repositorio.eliminar();
+        } catch (IOException e) {
+            vista.mostrarError("No se pudo borrar la partida guardada: " + e.getMessage());
+        }
+    }
+
+    private boolean esComando(String entrada, String comando) {
+        return entrada.trim().equalsIgnoreCase(comando);
     }
 
     // Convierte los errores de la jugada en mensajes para que el juego continue

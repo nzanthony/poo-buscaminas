@@ -10,12 +10,13 @@ public class VistaConsola {
 
     public void mostrarBienvenida() {
         System.out.println("=== Buscaminas ===");
-        System.out.println("Descubra todas las casillas sin minas.");
+        System.out.print("Descubre todas las casillas sin minas.");
     }
 
     public void mostrarInstrucciones() {
         System.out.println("- Use Letra + Numero para elegir coordenada (ej. A5)");
         System.out.println("- Use F + Letra + Numero para poner una bandera en una coordenada (ej. FA5)");
+        System.out.println("- Ingrese G para guardar la partida o S para salir");
     }
 
     // Dibuja la cuadricula con los numeros de columna arriba y las letras de fila a la izquierda
@@ -59,14 +60,16 @@ public class VistaConsola {
     }
 
     // Lee con nextInt y captura InputMismatchException cuando se escribe texto en lugar de un numero
-    public boolean preguntarVolverAJugar() {
+    public int pedirOpcionMenu() {
         while (true) {
-            System.out.println("1. Volver a jugar");
-            System.out.println("2. Salir");
+            System.out.println();
+            System.out.println("1. Nueva partida");
+            System.out.println("2. Continuar partida guardada");
+            System.out.println("3. Salir");
             System.out.print("Opcion: ");
             // Si la entrada se cierra se toma como salir
             if (!scanner.hasNext()) {
-                return false;
+                return 3;
             }
             int opcion;
             try {
@@ -78,10 +81,10 @@ public class VistaConsola {
             if (scanner.hasNextLine()) {
                 scanner.nextLine();
             }
-            if (opcion == 1 || opcion == 2) {
-                return opcion == 1;
+            if (opcion >= 1 && opcion <= 3) {
+                return opcion;
             }
-            mostrarError("Opcion invalida. Ingrese 1 o 2.");
+            mostrarError("Opcion invalida. Ingrese 1, 2 o 3.");
         }
     }
 

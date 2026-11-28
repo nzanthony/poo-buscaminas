@@ -1,5 +1,6 @@
 package ups.poo.buscaminas.modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -8,7 +9,10 @@ import ups.poo.buscaminas.modelo.excepciones.CasillaMarcadaException;
 import ups.poo.buscaminas.modelo.excepciones.CasillaYaDescubiertaException;
 
 // Matriz de 10x10 casillas que coloca las minas y aplica las reglas de la partida
-public class Tablero {
+// Es Serializable porque guarda todo el estado de la partida y se escribe completo en el archivo
+public class Tablero implements Serializable {
+    // Fijo para que una partida guardada siga cargando aunque se recompile el programa
+    private static final long serialVersionUID = 1L;
     private static final int FILAS = 10;
     private static final int COLUMNAS = 10;
     private static final int CANTIDAD_MINAS = 10;
